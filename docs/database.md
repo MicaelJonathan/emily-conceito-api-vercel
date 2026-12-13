@@ -8,6 +8,11 @@
 - Entity properties are camelCase English; database columns are snake_case,
   set explicitly with `name` in each column decorator (no naming-strategy
   package).
+- Name unique constraints explicitly as `UQ_<table>_<column>` using
+  `@Unique('UQ_<table>_<column>', ['<property>'])` on the entity (not
+  `unique: true` on `@Column`), and register each constraint in
+  `src/common/errors/unique-constraints.ts` so MySQL duplicate-key errors
+  (`errno 1062`) map to the right `409` error code and field.
 - This project is ESM: in entity relations, type the property with
   TypeORM's `Relation<T>` wrapper to avoid circular import problems.
 - Schema changes go through migrations. Never enable `synchronize`

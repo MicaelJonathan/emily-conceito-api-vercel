@@ -83,7 +83,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
     `migration:run` again.
   - Done when: run, revert and run again all succeed.
 
-- [ ] **12. Wrap up**
+- [x] **12. Wrap up**
   - `docs/conventions.md`: add how to throw errors (use the exception
     classes with a code, no `try/catch` to format errors) and where the
     codes live.
