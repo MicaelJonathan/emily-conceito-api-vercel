@@ -6,6 +6,38 @@
 - Logs and startup errors (for developers): English. They are not API
   responses and do not follow the pt-BR rule.
 
+## DTOs (requests and responses)
+Every endpoint has a request DTO for its input and a response DTO for its
+output. DTOs are Zod schemas (no classes, no `class-validator` or
+`class-transformer`); the TypeScript type is inferred with `z.infer`.
+
+- Location: `src/<module>/dto/`. A response DTO shared by several modules
+  lives in the module that owns the resource (for example
+  `src/users/dto/user.response.dto.ts`).
+- Files and names:
+  - `<name>.request.dto.ts` exports `<name>RequestSchema` and the type
+    `<Name>RequestDto` (for example `registerRequestSchema` and
+    `RegisterRequestDto`).
+  - `<name>.response.dto.ts` exports `<name>ResponseSchema` and the type
+    `<Name>ResponseDto` (for example `userResponseSchema` and
+    `UserResponseDto`).
+- Requests: body, query and params each use a request DTO, applied with
+  `@Body({ schema })`, `@Query({ schema })` or `@Param({ schema })`. The
+  global `StandardSchemaValidationPipe` validates them (see
+  docs/validation.md). Unknown keys are stripped.
+- Responses: every handler that returns a body declares its response DTO
+  with `@SerializeOptions({ schema })`. The global
+  `StandardSchemaSerializerInterceptor` (registered in
+  `SerializationModule`) runs the schema on the returned value, so only
+  the fields listed in the DTO reach the client. Services may return
+  entities: the response DTO is the single place that decides what is
+  public. Handlers type their return value with the response DTO type.
+- Response DTOs never contain password hashes, CPFs or tokens, unless the
+  token is the purpose of the endpoint (for example login).
+- Responses with no body (204) need no response DTO.
+- Error responses are not DTOs per endpoint: they always use the format
+  below (`ErrorResponse` in `src/common/errors/error-response.ts`).
+
 ## Error messages
 - Errors returned by the API are in pt-BR. All code stays in English.
 - The API uses an exception filter. Every error response has the same

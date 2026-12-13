@@ -8,6 +8,15 @@ export const ERROR_MESSAGES = {
   EMAIL_ALREADY_EXISTS: 'Este e-mail já está cadastrado.',
   CPF_ALREADY_EXISTS: 'Este CPF já está cadastrado.',
   INTERNAL_ERROR: 'Erro interno. Tente novamente mais tarde.',
+  FIELD_REQUIRED: 'Campo obrigatório.',
+  NAME_INVALID: 'O nome deve ter entre 2 e 120 caracteres.',
+  EMAIL_INVALID: 'E-mail inválido.',
+  CPF_INVALID: 'CPF inválido.',
+  PASSWORD_TOO_SHORT: 'A senha deve ter pelo menos 8 caracteres.',
+  PASSWORD_TOO_LONG: 'A senha deve ter no máximo 72 caracteres.',
+  PASSWORD_REQUIRES_LETTER_AND_NUMBER:
+    'A senha deve conter letras e números.',
+  INVALID_CREDENTIALS: 'E-mail ou senha incorretos.',
 } as const satisfies Record<string, string>;
 
 export type ErrorCode = keyof typeof ERROR_MESSAGES;

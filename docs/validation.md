@@ -13,10 +13,19 @@ Zod is the only validation library. Do not use `class-validator`.
 - Every new variable must be added to the schema and to `.env.example`.
 
 ## Requests (body, params, query)
-- Define a Zod schema for every input and validate it with Nest's
-  Standard Schema support (`StandardSchemaValidationPipe`).
-- Keep each schema next to the module that uses it, and infer the
-  TypeScript type from it (`z.infer`) instead of writing the type twice.
+- Every input is a request DTO: a Zod schema in
+  `src/<module>/dto/<name>.request.dto.ts`, validated with Nest's
+  Standard Schema support (`StandardSchemaValidationPipe`). Naming and
+  layout are in docs/conventions.md ("DTOs").
+- Infer the TypeScript type from the schema (`z.infer`) instead of writing
+  the type twice.
+
+## Responses
+- Every response body is a response DTO: a Zod schema in
+  `src/<module>/dto/<name>.response.dto.ts`, applied with
+  `@SerializeOptions({ schema })` and run by the global
+  `StandardSchemaSerializerInterceptor`. Fields not in the schema are
+  stripped. See docs/conventions.md ("DTOs").
 
 ## Error messages
 - Request schemas report error codes, not text (for example

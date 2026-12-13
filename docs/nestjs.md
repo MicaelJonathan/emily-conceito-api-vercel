@@ -22,6 +22,9 @@ Check them before adding another library or writing your own:
 - Queues: [`@nestjs/bullmq`](https://docs.nestjs.com/application/queues.md).
   Scheduled jobs: [`@nestjs/schedule`](https://docs.nestjs.com/application/task-scheduling.md)
 
-## Validation
+## Validation and serialization
 See docs/validation.md. Nest supports Standard Schema libraries such as
-Zod (https://docs.nestjs.com/application/validation.md).
+Zod (https://docs.nestjs.com/application/validation.md): requests use
+`StandardSchemaValidationPipe` and responses use
+`StandardSchemaSerializerInterceptor` with `@SerializeOptions({ schema })`,
+both from `@nestjs/common`. DTO rules are in docs/conventions.md.

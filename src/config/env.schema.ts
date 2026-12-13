@@ -25,6 +25,16 @@ export const envSchema = z.object({
     .enum(['true', 'false'], { error: 'must be "true" or "false"' })
     .default('true')
     .transform((value) => value === 'true'),
+  JWT_SECRET: z
+    .string({ error: requiredOr('must be at least 32 characters') })
+    .min(32, { error: 'must be at least 32 characters' }),
+  JWT_EXPIRES_IN: z
+    .string({ error: 'must match ^\\d+[smhd]$ (for example 1h)' })
+    .regex(/^\d+[smhd]$/, {
+      error: 'must match ^\\d+[smhd]$ (for example 1h)',
+    })
+    .default('1h')
+    .transform((value) => value as `${number}${'s' | 'm' | 'h' | 'd'}`),
 });
 
 export type Env = z.infer<typeof envSchema>;

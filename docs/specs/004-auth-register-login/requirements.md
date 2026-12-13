@@ -17,10 +17,13 @@ Out (later):
   limiting, creation of admin accounts
 
 ## Endpoints
-- `POST /auth/register`: body `name`, `email`, `cpf`, `password`.
-  Returns 201 with `{ id, name, email, role, createdAt }`.
-- `POST /auth/login`: body `email`, `password`.
-  Returns 200 with `{ accessToken }`.
+Each endpoint has a request DTO and a response DTO (docs/conventions.md,
+"DTOs").
+- `POST /auth/register`: request `RegisterRequestDto` (`name`, `email`,
+  `cpf`, `password`). Returns 201 with `UserResponseDto`
+  (`{ id, name, email, role, createdAt }`).
+- `POST /auth/login`: request `LoginRequestDto` (`email`, `password`).
+  Returns 200 with `LoginResponseDto` (`{ accessToken }`).
 
 ## Requirements
 ### Registration
@@ -44,7 +47,9 @@ Out (later):
    `password_hash`. A plain password or a hash is never logged or returned.
 5. `role` is always `customer`. A `role` in the body is ignored.
 6. `email` is saved lowercase and `cpf` as 11 digits.
-7. The response is the public user (no password hash, no CPF) and no token.
+7. The response is the `UserResponseDto` (no password hash, no CPF) and no
+   token. Fields outside the DTO are never sent, even if the service
+   returns the full entity.
 
 ### Login
 8. The email is trimmed and lowercased like in registration. Password rules
@@ -53,7 +58,7 @@ Out (later):
 9. Unknown email and wrong password return the same 401
    `INVALID_CREDENTIALS`, and take about the same time (a bcrypt check
    against a dummy hash runs when the email does not exist).
-10. Success returns 200 with `{ accessToken }`.
+10. Success returns 200 with `LoginResponseDto` (`{ accessToken }`).
 
 ### JWT
 11. The token is signed with `JWT_SECRET` and expires after
@@ -68,6 +73,10 @@ Out (later):
 14. Passwords, hashes, tokens, emails and CPFs never appear in logs.
 15. Unit and integration tests cover the cases in design.md.
 16. Docs and README are updated when the spec is done.
+17. Request and response bodies are defined only by DTOs: request DTOs are
+    validated by the global pipe and response DTOs are applied by the
+    global serializer interceptor (`SerializationModule`), which every
+    later endpoint reuses.
 
 ## New error codes
 | Code | Status | Message (pt-BR) |

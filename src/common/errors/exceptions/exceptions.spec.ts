@@ -58,6 +58,17 @@ describe('project exceptions', () => {
     ]);
   });
 
+  it('ResourceConflictException accepts a list of conflicting field errors', () => {
+    const errors = [
+      { field: 'email', code: 'EMAIL_ALREADY_EXISTS' as const },
+      { field: 'cpf', code: 'CPF_ALREADY_EXISTS' as const },
+    ];
+    const exception = new ResourceConflictException(errors);
+
+    expect(exception.getStatus()).toBe(409);
+    expect(exception.errors).toEqual(errors);
+  });
+
   it('InternalException has status 500 and defaults field to null', () => {
     const exception = new InternalException('INTERNAL_ERROR');
 
