@@ -1,7 +1,7 @@
+import type { Server } from 'node:http';
 import { Body, Controller, type INestApplication, Post } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import type { App } from 'supertest/types';
 import { z } from 'zod';
 import { ERROR_MESSAGES, errorCode } from './error-catalog.js';
 import { ErrorsModule } from './errors.module.js';
@@ -28,7 +28,7 @@ class ThrowawayTestController {
 }
 
 describe('ErrorsModule integration', () => {
-  let app: INestApplication<App>;
+  let app: INestApplication<Server>;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({

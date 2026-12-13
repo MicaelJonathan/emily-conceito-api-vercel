@@ -1,9 +1,9 @@
+import type { Server } from 'node:http';
 import { type INestApplication, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import type { App } from 'supertest/types';
 import { ERROR_MESSAGES } from '../common/errors/error-catalog.js';
 import { ErrorsModule } from '../common/errors/errors.module.js';
 import { SerializationModule } from '../common/serialization/serialization.module.js';
@@ -17,7 +17,7 @@ import { PasswordHasherService } from './password-hasher.service.js';
 const testJwtSecret = 'integration-test-jwt-secret-with-32-plus-chars';
 
 describe('AuthModule integration', () => {
-  let app: INestApplication<App>;
+  let app: INestApplication<Server>;
   let jwtService: JwtService;
   const storedUsers: User[] = [];
 

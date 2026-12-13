@@ -1,13 +1,13 @@
+import type { Server } from 'node:http';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import type { App } from 'supertest/types';
 import { ErrorsModule } from '../common/errors/errors.module.js';
 import { SerializationModule } from '../common/serialization/serialization.module.js';
 import { HealthModule } from './health.module.js';
 
 describe('HealthModule integration', () => {
-  let app: INestApplication<App>;
+  let app: INestApplication<Server>;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
