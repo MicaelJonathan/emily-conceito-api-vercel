@@ -19,65 +19,65 @@ Requirement numbers (R1, R2...) refer to requirements.md.
 
 ## Tasks
 
-- [ ] **1. Error catalog and response types** (R2)
+- [x] **1. Error catalog and response types** (R2)
   - Create `error-catalog.ts` with `ERROR_MESSAGES` (the nine codes in
     requirements.md), `ErrorCode` and `errorCode()`, and
     `error-response.ts`.
   - Create `error-catalog.spec.ts`.
   - Done when: the tests pass.
 
-- [ ] **2. Exceptions** (R4)
+- [x] **2. Exceptions** (R4)
   - Create the base class and the six subclasses in
     `src/common/errors/exceptions/`, one file each.
   - Create `exceptions.spec.ts`.
   - Done when: the tests pass.
 
-- [ ] **3. Validation factory** (R5)
+- [x] **3. Validation factory** (R5)
   - Create `validation-exception.factory.ts` and its spec.
   - Done when: the tests pass, including several issues at once, nested
     paths and the `VALIDATION_ERROR` fallback.
 
-- [ ] **4. Error conversion** (R6, R7, R8, R9)
+- [x] **4. Error conversion** (R6, R7, R8, R9)
   - Create `unique-constraints.ts` and `to-project-exception.ts`.
   - Create `to-project-exception.spec.ts`, one test per row of the table
     in design.md. Use fake `QueryFailedError` objects.
   - Done when: the tests pass.
 
-- [ ] **5. Filter** (R1, R3, R9, R10)
+- [x] **5. Filter** (R1, R3, R9, R10)
   - Create `all-exceptions.filter.ts` with the logging rules of design.md.
   - Create `all-exceptions.filter.spec.ts`.
   - Done when: the tests pass, including "no sensitive data in the
     response" and "no duplicated value in the logs".
 
-- [ ] **6. Module and registration** (R3)
+- [x] **6. Module and registration** (R3)
   - Create `errors.module.ts` (global, `APP_FILTER` and `APP_PIPE`) and
     import it in `src/app.module.ts`.
   - Done when: the build succeeds and all tests pass.
 
-- [ ] **7. Integration test** (R1, R5, R8, R12)
+- [x] **7. Integration test** (R1, R5, R8, R12)
   - Create the integration test described in design.md. The throwaway
     controller lives only inside the spec file.
   - Done when: the test passes and shows the standard format for an
     unknown route, an invalid body with two errors, and a thrown
     `ResourceConflictException`.
 
-- [ ] **8. Name the unique constraints** (R6)
+- [x] **8. Name the unique constraints** (R6)
   - In `src/users/entities/user.entity.ts`, replace `unique: true` on
     `email` and `cpf` with `@Unique('UQ_users_email', ['email'])` and
     `@Unique('UQ_users_cpf', ['cpf'])`.
   - Done when: the build succeeds. Then stop.
 
-- [ ] **9. Generate the migration**
+- [x] **9. Generate the migration**
   - Run: `docker compose exec backend npm run migration:generate -- src/database/migrations/NameUserUniqueConstraints`
   - Done when: a new migration file exists.
 
-- [ ] **10. Review the migration**
+- [x] **10. Review the migration**
   - It must only replace the two unique indexes on `users` with the named
     ones, and `down` must restore the previous state. If it contains
     anything else, stop and ask. Do not run it.
   - Done when: the file matches this description.
 
-- [ ] **11. Run the migration** (manual, by the user)
+- [x] **11. Run the migration** (manual, by the user)
   - `docker compose exec backend npm run migration:run`, check the index
     names in the TiDB Cloud console, then `migration:revert` and
     `migration:run` again.
