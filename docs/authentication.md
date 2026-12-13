@@ -9,5 +9,7 @@
   hardcoded. Keep them listed in `.env.example`.
 - Auth error messages (invalid credentials, expired token, etc.) live in
   the errors file, in pt-BR.
-- Ask before choosing the JWT and bcrypt packages. Check Nest's
-  first-party authentication docs first.
+- Packages: `@nestjs/jwt` for tokens and `bcryptjs` for hashing. The
+  first-party `@nestjs/authentication` was reviewed and not used: it is a
+  larger framework (sessions, MFA, OIDC) with scrypt and a guard that
+  protects every route by default.

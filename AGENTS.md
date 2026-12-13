@@ -21,6 +21,8 @@ NestJS · MySQL + TypeORM · Zod · JWT + bcrypt · Docker Compose
 - When a change affects setup, commands, environment variables, Docker
   services or the stack, update `README.md` in the same task and tell
   me. See docs/readme-maintenance.md.
+- The agent may generate migrations, but never runs `migration:run` or
+  `migration:revert` and never touches the database.
 
 ## Docs
 Read the ones that match the task before coding:
