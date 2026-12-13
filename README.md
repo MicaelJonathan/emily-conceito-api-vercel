@@ -16,12 +16,31 @@ The frontend (Next.js) lives in a separate project.
 ## Requirements
 - Docker and Docker Compose
 
+## Environment variables
+Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `PORT` | yes | Port the API listens on (also used for the Docker port mapping). |
+| `DATABASE_URL` | yes | MySQL connection string: `mysql://user:password@host:port/database`. URL-encode special characters in the password. |
+| `DATABASE_SSL` | no | `true` (default) or `false`. Uses TLS for the database connection; set `false` only if the database does not support TLS. |
+
+The app validates these variables at startup and does not start if one is
+missing or invalid. There is no database service in Docker Compose: the
+app connects to an external MySQL database (separate databases for
+development and production, selected through `DATABASE_URL`).
+
 ## Running
 ```bash
 docker compose up --build
 ```
 
-The API is available at http://localhost:3000.
+The API is available at `http://localhost:<PORT>` (the port set in `.env`).
+If the database is unreachable, the app fails at startup.
 
 To run in the background, use `docker compose up -d`, and stop with
 `docker compose down`.

@@ -1,0 +1,43 @@
+import { z } from 'zod';
+
+// Messages are for developers (English) and must never include the received
+// value, because DATABASE_URL contains the database password.
+const requiredOr = (reason: string) => (issue: { input?: unknown }) =>
+  issue.input === undefined ? 'is required' : reason;
+
+const portReason = 'must be an integer between 1 and 65535';
+
+export const envSchema = z.object({
+  // Environment variables are strings: check presence first, then coerce.
+  PORT: z.string({ error: requiredOr(portReason) }).pipe(
+    z.coerce
+      .number<string>({ error: portReason })
+      .int({ error: portReason })
+      .min(1, { error: portReason })
+      .max(65535, { error: portReason }),
+  ),
+  DATABASE_URL: z.url({
+    protocol: /^mysql$/,
+    error: requiredOr('must be a valid URL with the mysql protocol'),
+  }),
+  // Not z.coerce.boolean(): it would turn the string "false" into true.
+  DATABASE_SSL: z
+    .enum(['true', 'false'], { error: 'must be "true" or "false"' })
+    .default('true')
+    .transform((value) => value === 'true'),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+export function validateEnv(config: Record<string, unknown>): Env {
+  const result = envSchema.safeParse(config);
+
+  if (!result.success) {
+    const lines = result.error.issues.map(
+      (issue) => `- ${issue.path.join('.')}: ${issue.message}`,
+    );
+    throw new Error(`Invalid environment variables:\n${lines.join('\n')}`);
+  }
+
+  return result.data;
+}

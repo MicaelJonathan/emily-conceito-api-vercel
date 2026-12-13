@@ -22,12 +22,18 @@
 - `ConfigModule.forRoot({ isGlobal: true, validate: validateEnv })` runs the
   validation at startup. Everything else reads configuration through
   `ConfigService`, typed with `Env`.
+- `DATABASE_SSL`: the string `true` or `false`, default `true`, converted
+  to a boolean. Do not use `z.coerce.boolean()`: it turns the string
+  `"false"` into `true`.
 
 ## Database connection
 - `DatabaseModule` uses `TypeOrmModule.forRootAsync`, injecting
   `ConfigService`.
 - Options: `type: 'mysql'`, `url` from `DATABASE_URL`,
   `autoLoadEntities: true`, `synchronize: false`.
+- When `DATABASE_SSL` is true, also set
+  `ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true }`. Never set
+  `rejectUnauthorized: false`.
 - Connection retries are limited (a few attempts, a few seconds apart) so
   an unreachable database fails quickly with a clear error.
 

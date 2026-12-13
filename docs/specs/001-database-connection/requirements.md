@@ -4,6 +4,11 @@
 The API connects to the managed MySQL instance through TypeORM, with all
 configuration validated when the app starts.
 
+## Environments
+- Development: TiDB Cloud (MySQL-compatible). It requires TLS.
+- Production: the MySQL database of Hostinger Cloud Startup. TLS support
+  is not confirmed yet.
+
 ## Scope
 In:
 - Environment variables and their Zod schema
@@ -14,12 +19,15 @@ Out (later specs):
 - Health endpoint
 
 ## Prerequisites (done outside the code)
-- The MySQL database exists on Hostinger.
-- The IP that will connect is allowed in the database's external
-  connections, using the hostname and port 3306 shown by Hostinger.
+- Development: the TiDB Cloud cluster and database exist, and the
+  connection string is in `.env`.
+- Production (before deploy, outside this spec): confirm how the API will
+  reach the Hostinger database (local or remote connection) and whether
+  it supports TLS.
 
 ## Requirements
-1. The app needs two variables: `PORT` and `DATABASE_URL`.
+1. The app needs `PORT` and `DATABASE_URL`, and accepts the optional
+   `DATABASE_SSL`.
 2. `DATABASE_URL` is a single connection string in the format
    `mysql://user:password@host:port/database`. The schema checks that it
    is a valid URL with the `mysql` protocol.
@@ -32,10 +40,14 @@ Out (later specs):
    that special characters in the password must be URL-encoded. `.env` is
    git-ignored and never committed.
 6. The app connects to MySQL with TypeORM using the `url` option, with
-   `autoLoadEntities: true` and `synchronize: false`.
+   `autoLoadEntities: true` and `synchronize: false`. When `DATABASE_SSL`
+   is `true`, the connection uses TLS (`minVersion: 'TLSv1.2'`, with
+   certificate validation on).
 7. The connection works from inside the Docker Compose container. There is
    no database service in `docker-compose.yml`.
 8. If the database is unreachable at startup, the app fails with a clear
    error instead of running without a database.
 9. Development and production use separate databases, selected only
    through `DATABASE_URL`.
+10. `DATABASE_SSL` accepts only `true` or `false` and defaults to `true`.
+    Set it to `false` only for a database that does not support TLS.

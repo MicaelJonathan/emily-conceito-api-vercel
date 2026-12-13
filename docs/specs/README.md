@@ -23,7 +23,7 @@ Draft, approved, in progress, done.
 
 | Spec | Status |
 |------|--------|
-| 001-database-connection | draft |
+| 001-database-connection | done |
 | 002-user-entity | not started |
 | 003-exception-filter | not started |
 | 004-auth-register-login | not started |

@@ -12,3 +12,6 @@
 - Credentials come from environment variables, never hardcoded.
 - The connection uses a single `DATABASE_URL` variable (TypeORM `url`
   option). Never log it, because it contains the password.
+- TLS is controlled by `DATABASE_SSL` (default `true`). The development
+  database (TiDB Cloud) requires it. Never disable certificate validation
+  (`rejectUnauthorized: false`).
