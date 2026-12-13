@@ -45,6 +45,11 @@ If the database is unreachable, the app fails at startup.
 To run in the background, use `docker compose up -d`, and stop with
 `docker compose down`.
 
+## Authentication
+
+`GET /auth/me` requires a Bearer JWT and returns the authenticated user's
+public profile.
+
 ## Migrations
 With the `backend` container running:
 

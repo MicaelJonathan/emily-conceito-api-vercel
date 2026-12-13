@@ -4,7 +4,6 @@ Do them in order, one at a time. Tick each box when done.
 Requirement numbers (R1, R2...) refer to requirements.md.
 
 ## Notes for the agent
-
 - Prerequisite: spec 004 should be completed before starting these tasks.
 - Tasks 1 to 5 are yours. Stop after task 5 and tell the user.
 - Task 6 is manual (real database), done by the user. Do task 7 only when
@@ -65,7 +64,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
     with a modified token (401 `TOKEN_INVALID`).
   - Done when: all responses match the standard format and status codes.
 
-- [ ] **7. Wrap up** (R15)
+- [x] **7. Wrap up** (R15)
   - `docs/authentication.md`: document `@Auth(...roles)`, `@CurrentUser()`,
     `GET /auth/me`, and the token error codes (`UNAUTHORIZED`,
     `TOKEN_EXPIRED`, `TOKEN_INVALID`, `FORBIDDEN`).
