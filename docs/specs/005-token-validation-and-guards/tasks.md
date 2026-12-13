@@ -4,6 +4,7 @@ Do them in order, one at a time. Tick each box when done.
 Requirement numbers (R1, R2...) refer to requirements.md.
 
 ## Notes for the agent
+
 - Prerequisite: spec 004 should be completed before starting these tasks.
 - Tasks 1 to 5 are yours. Stop after task 5 and tell the user.
 - Task 6 is manual (real database), done by the user. Do task 7 only when
@@ -18,14 +19,14 @@ Requirement numbers (R1, R2...) refer to requirements.md.
 
 ## Tasks
 
-- [ ] **1. Error codes and `UsersService.findById`** (R7, R8, R9, R12)
+- [x] **1. Error codes and `UsersService.findById`** (R7, R8, R9, R12)
   - Add `TOKEN_EXPIRED` and `TOKEN_INVALID` to
     `src/common/errors/error-catalog.ts`.
   - Add `findById(id)` to `src/users/users.service.ts` and cover it in
     `src/users/users.service.spec.ts`.
   - Done when: the tests pass.
 
-- [ ] **2. `JwtAuthGuard`** (R5, R6, R7, R8, R9, R10, R12, R13)
+- [x] **2. `JwtAuthGuard`** (R5, R6, R7, R8, R9, R10, R12, R13)
   - Create `src/auth/types/authenticated-request.ts` and
     `src/auth/guards/jwt-auth.guard.ts` as in design.md.
   - Create `src/auth/guards/jwt-auth.guard.spec.ts` covering missing header,
@@ -33,21 +34,21 @@ Requirement numbers (R1, R2...) refer to requirements.md.
     deleted user and valid token.
   - Done when: the tests pass.
 
-- [ ] **3. `RolesGuard` and `@Auth` / `@CurrentUser` decorators** (R1, R2, R3, R10, R12)
+- [x] **3. `RolesGuard` and `@Auth` / `@CurrentUser` decorators** (R1, R2, R3, R10, R12)
   - Create `src/auth/guards/roles.guard.ts` and
     `src/auth/guards/roles.guard.spec.ts`.
   - Create `src/auth/decorators/auth.decorator.ts` (`@Auth(...roles)`) and
     `src/auth/decorators/current-user.decorator.ts` (`@CurrentUser()`).
   - Done when: the tests pass.
 
-- [ ] **4. Global `AuthModule` exports and `GET /auth/me`** (R4, R11)
+- [x] **4. Global `AuthModule` exports and `GET /auth/me`** (R4, R11)
   - Make `AuthModule` `@Global()`, register and export `JwtAuthGuard` and
     `RolesGuard` (alongside `JwtModule` and `UsersModule`).
   - Add `GET /auth/me` to `src/auth/auth.controller.ts` using `@Auth()`,
     `@CurrentUser()` and `@SerializeOptions({ schema: userResponseSchema })`.
   - Done when: the build succeeds.
 
-- [ ] **5. Integration tests** (R1, R2, R3, R6, R7, R8, R9, R11, R12, R14)
+- [x] **5. Integration tests** (R1, R2, R3, R6, R7, R8, R9, R11, R12, R14)
   - Extend `src/auth/auth.integration.spec.ts` (including a throwaway
     `@Auth(UserRole.ADMIN)` controller inside the spec file) covering:
     missing header (`401 UNAUTHORIZED`), expired JWT (`401 TOKEN_EXPIRED`),
@@ -57,7 +58,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
   - Done when: `npx tsc --noEmit`, `npm run build`, `npm test` and
     `npm run lint` all pass. Then stop.
 
-- [ ] **6. Check against the development database** (manual, by the user)
+- [x] **6. Check against the development database** (manual, by the user)
   - Log in via `POST /auth/login` to obtain an `accessToken`.
   - Call `GET /auth/me` with `Authorization: Bearer <accessToken>` (200
     with the public user), without the header (401 `UNAUTHORIZED`), and

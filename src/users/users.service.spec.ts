@@ -23,6 +23,7 @@ function createRepositoryMock() {
       updatedAt: new Date('2026-12-13T12:00:00.000Z'),
     })),
     createQueryBuilder: vi.fn().mockReturnValue(queryBuilder),
+    findOneBy: vi.fn(),
   };
 
   return { repository, addSelect, where, getOne };
@@ -66,6 +67,17 @@ describe('UsersService', () => {
       role: UserRole.CUSTOMER,
     });
     expect(saved.role).toBe(UserRole.CUSTOMER);
+  });
+
+  it('delegates findById to findOneBy({ id })', async () => {
+    const { repository } = createRepositoryMock();
+    const service = new UsersService(repository as unknown as Repository<User>);
+    repository.findOneBy.mockResolvedValueOnce(null);
+
+    const found = await service.findById('user-id');
+
+    expect(found).toBeNull();
+    expect(repository.findOneBy).toHaveBeenCalledWith({ id: 'user-id' });
   });
 
   it('explicitly selects passwordHash when finding by email for login', async () => {

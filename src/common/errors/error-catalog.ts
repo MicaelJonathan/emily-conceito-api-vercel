@@ -2,6 +2,8 @@ export const ERROR_MESSAGES = {
   VALIDATION_ERROR: 'Valor inválido.',
   BAD_REQUEST: 'Requisição inválida.',
   UNAUTHORIZED: 'Autenticação necessária.',
+  TOKEN_EXPIRED: 'Sessão expirada. Faça login novamente.',
+  TOKEN_INVALID: 'Token de autenticação inválido.',
   FORBIDDEN: 'Você não tem permissão para realizar esta ação.',
   NOT_FOUND: 'Recurso não encontrado.',
   CONFLICT: 'Conflito ao processar a requisição.',

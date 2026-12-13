@@ -1,16 +1,20 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Post,
   SerializeOptions,
 } from '@nestjs/common';
+import type { User } from '../users/entities/user.entity.js';
 import {
   type UserResponseDto,
   userResponseSchema,
 } from '../users/dto/user.response.dto.js';
 import { AuthService } from './auth.service.js';
+import { Auth } from './decorators/auth.decorator.js';
+import { CurrentUser } from './decorators/current-user.decorator.js';
 import {
   type LoginRequestDto,
   loginRequestSchema,
@@ -44,5 +48,12 @@ export class AuthController {
     @Body({ schema: loginRequestSchema }) dto: LoginRequestDto,
   ): Promise<LoginResponseDto> {
     return this.authService.login(dto);
+  }
+
+  @Get('me')
+  @Auth()
+  @SerializeOptions({ schema: userResponseSchema })
+  me(@CurrentUser() user: User): UserResponseDto {
+    return user;
   }
 }
