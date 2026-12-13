@@ -45,6 +45,20 @@ If the database is unreachable, the app fails at startup.
 To run in the background, use `docker compose up -d`, and stop with
 `docker compose down`.
 
+## Migrations
+With the `backend` container running:
+
+```bash
+# Run pending migrations
+docker compose exec backend npm run migration:run
+
+# Revert the last executed migration
+docker compose exec backend npm run migration:revert
+
+# Generate a new migration from entity changes
+docker compose exec backend npm run migration:generate -- src/database/migrations/<Name>
+```
+
 ## Tests
 ```bash
 docker compose exec backend npm test

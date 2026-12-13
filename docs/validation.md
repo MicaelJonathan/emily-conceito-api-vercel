@@ -7,7 +7,9 @@ Zod is the only validation library. Do not use `class-validator`.
   file, at application startup. If one is missing or invalid, the app
   must fail to start with a clear message.
 - Read configuration only through the validated config. Never read
-  `process.env` directly elsewhere in the code.
+  `process.env` directly elsewhere in the code (the only exception is
+  `src/database/data-source.ts`, which runs outside Nest DI for the TypeORM
+  CLI and passes `process.env` directly to `validateEnv`).
 - Every new variable must be added to the schema and to `.env.example`.
 
 ## Requests (body, params, query)

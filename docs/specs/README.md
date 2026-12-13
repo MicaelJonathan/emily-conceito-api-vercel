@@ -24,7 +24,7 @@ Draft, approved, in progress, done.
 | Spec | Status |
 |------|--------|
 | 001-database-connection | done |
-| 002-user-entity | draft |
+| 002-user-entity | done |
 | 003-exception-filter | not started |
 | 004-auth-register-login | not started |
 | 005-token-validation-and-guards | not started |

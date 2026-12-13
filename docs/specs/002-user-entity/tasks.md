@@ -67,7 +67,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
     unrelated to `users`, stop and ask.
   - Done when: the migration matches requirements.md. Do not run it.
 
-- [ ] **8. Run and revert the migration** (R8, R10) (manual, by the user)
+- [x] **8. Run and revert the migration** (R8, R10) (manual, by the user)
   - `docker compose exec backend npm run migration:run`
   - Check the `users` table in the TiDB Cloud console.
   - `docker compose exec backend npm run migration:revert`, then
@@ -75,7 +75,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
   - Done when: run, revert and run again all succeed, and the table exists
     at the end.
 
-- [ ] **9. Wrap up**
+- [x] **9. Wrap up**
   - `docs/database.md`: add the migration commands, the rule that new
     entities must be added to `src/database/entities.ts`, and
     `buildDatabaseOptions`.

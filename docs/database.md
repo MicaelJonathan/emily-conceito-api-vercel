@@ -2,7 +2,12 @@
 
 - MySQL, accessed through TypeORM (`@nestjs/typeorm`, driver `mysql2`).
 - Register entities through `TypeOrmModule.forFeature()` in each module
-  and use `autoLoadEntities: true`; do not rely on glob paths for entities.
+  (with `autoLoadEntities: true` in `DatabaseModule`) and also add every
+  new entity to `src/database/entities.ts` for the TypeORM CLI; do not rely
+  on glob paths for entities.
+- Entity properties are camelCase English; database columns are snake_case,
+  set explicitly with `name` in each column decorator (no naming-strategy
+  package).
 - This project is ESM: in entity relations, type the property with
   TypeORM's `Relation<T>` wrapper to avoid circular import problems.
 - Schema changes go through migrations. Never enable `synchronize`
@@ -15,3 +20,14 @@
 - TLS is controlled by `DATABASE_SSL` (default `true`). The development
   database (TiDB Cloud) requires it. Never disable certificate validation
   (`rejectUnauthorized: false`).
+- Common connection options (`type`, `url`, `synchronize: false`, `ssl`) live
+  in `buildDatabaseOptions` (`src/database/database-options.ts`), shared by
+  `DatabaseModule` and `src/database/data-source.ts`.
+
+## Migrations
+Run migration commands inside the container:
+- Generate: `docker compose exec backend npm run migration:generate -- src/database/migrations/<Name>`
+- Run: `docker compose exec backend npm run migration:run`
+- Revert: `docker compose exec backend npm run migration:revert`
+
+Review every generated migration before running it.
