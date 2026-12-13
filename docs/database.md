@@ -10,3 +10,5 @@
 - Inside Docker Compose, the database host is the MySQL service name
   from `docker-compose.yml`, never `localhost`.
 - Credentials come from environment variables, never hardcoded.
+- The connection uses a single `DATABASE_URL` variable (TypeORM `url`
+  option). Never log it, because it contains the password.

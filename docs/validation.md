@@ -17,7 +17,9 @@ Zod is the only validation library. Do not use `class-validator`.
   TypeScript type from it (`z.infer`) instead of writing the type twice.
 
 ## Error messages
-- Validation messages shown to users are pt-BR and come from the errors
-  file (see docs/conventions.md), not written inline in the schemas.
-- Validation failures go through the exception filter.
-- Messages for environment validation are for developers: English.
+- Request schemas report error codes, not text (for example
+  `EMAIL_INVALID`). The exception filter turns them into the pt-BR
+  `message` from the errors file (see docs/conventions.md).
+- Validation reports all invalid fields at once, not only the first.
+- Messages for environment validation are for developers: English, and
+  they are not part of the API error format.

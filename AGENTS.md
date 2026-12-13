@@ -7,6 +7,7 @@ The frontend (Next.js) is a separate project and out of scope here.
 NestJS · MySQL + TypeORM · Zod · JWT + bcrypt · Docker Compose
 
 ## Always
+- Never print, log or ask for secrets (`.env` values, passwords, tokens).
 - Code, comments, names, commits and docs in English. User-facing text
   returned by the API in Brazilian Portuguese (pt-BR).
 - Run everything through Docker Compose
@@ -30,3 +31,5 @@ Read the ones that match the task before coding:
 - docs/database.md: MySQL, TypeORM, migrations
 - docs/authentication.md: JWT, bcrypt
 - docs/nestjs.md: Nest and ESM notes, first-party packages
+- docs/specs/: one folder per feature. Read the spec for the current task
+  (see docs/specs/README.md)
