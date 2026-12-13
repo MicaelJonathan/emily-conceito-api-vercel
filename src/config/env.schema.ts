@@ -25,6 +25,10 @@ export const envSchema = z.object({
     .enum(['true', 'false'], { error: 'must be "true" or "false"' })
     .default('true')
     .transform((value) => value === 'true'),
+  SWAGGER_ENABLED: z
+    .enum(['true', 'false'], { error: 'must be "true" or "false"' })
+    .default('false')
+    .transform((value) => value === 'true'),
   JWT_SECRET: z
     .string({ error: requiredOr('must be at least 32 characters') })
     .min(32, { error: 'must be at least 32 characters' }),

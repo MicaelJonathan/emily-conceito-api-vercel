@@ -17,8 +17,35 @@ describe('validateEnv', () => {
       PORT: 3000,
       DATABASE_URL: validDatabaseUrl,
       DATABASE_SSL: true,
+      SWAGGER_ENABLED: false,
       JWT_SECRET: validJwtSecret,
       JWT_EXPIRES_IN: '1h',
+    });
+  });
+
+  describe('SWAGGER_ENABLED', () => {
+    it('defaults to false', () => {
+      expect(validateEnv(validBaseEnv).SWAGGER_ENABLED).toBe(false);
+    });
+
+    it('enables Swagger only when set to "true"', () => {
+      expect(
+        validateEnv({ ...validBaseEnv, SWAGGER_ENABLED: 'true' })
+          .SWAGGER_ENABLED,
+      ).toBe(true);
+    });
+
+    it('disables Swagger when set to "false"', () => {
+      expect(
+        validateEnv({ ...validBaseEnv, SWAGGER_ENABLED: 'false' })
+          .SWAGGER_ENABLED,
+      ).toBe(false);
+    });
+
+    it.each(['yes', '1', 'TRUE', ''])('fails for %j', (value) => {
+      expect(() =>
+        validateEnv({ ...validBaseEnv, SWAGGER_ENABLED: value }),
+      ).toThrow(/SWAGGER_ENABLED: must be "true" or "false"/);
     });
   });
 

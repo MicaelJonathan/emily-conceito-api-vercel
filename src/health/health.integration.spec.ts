@@ -22,10 +22,16 @@ describe('HealthModule integration', () => {
     await app.close();
   });
 
-  it.each(['/', '/health'])('GET %s returns 200 with { status: "ok" }', async (path) => {
-    const response = await request(app.getHttpServer()).get(path);
+  it('GET /health returns 200 with { status: "ok" }', async () => {
+    const response = await request(app.getHttpServer()).get('/health');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'ok' });
+  });
+
+  it('does not expose a duplicate health route at the root', async () => {
+    const response = await request(app.getHttpServer()).get('/');
+
+    expect(response.status).toBe(404);
   });
 });

@@ -28,3 +28,10 @@ Zod (https://docs.nestjs.com/application/validation.md): requests use
 `StandardSchemaValidationPipe` and responses use
 `StandardSchemaSerializerInterceptor` with `@SerializeOptions({ schema })`,
 both from `@nestjs/common`. DTO rules are in docs/conventions.md.
+
+## OpenAPI
+Swagger setup is split between `src/common/swagger/` and feature-specific
+OpenAPI metadata kept alongside each module. Nest's Swagger integration
+converts the request DTO Standard Schemas into OpenAPI schemas. The docs UI
+is mounted only when `SWAGGER_ENABLED=true`; keep it disabled in production
+unless there is an explicit access-control strategy.

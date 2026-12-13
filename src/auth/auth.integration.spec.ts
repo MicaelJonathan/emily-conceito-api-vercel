@@ -13,6 +13,8 @@ import request from 'supertest';
 import { ERROR_MESSAGES } from '../common/errors/error-catalog.js';
 import { ErrorsModule } from '../common/errors/errors.module.js';
 import { SerializationModule } from '../common/serialization/serialization.module.js';
+import { setupSwagger } from '../common/swagger/swagger.setup.js';
+import { HealthModule } from '../health/health.module.js';
 import {
   type UserResponseDto,
   userResponseSchema,
@@ -101,6 +103,7 @@ describe('AuthModule integration', () => {
         }),
         ErrorsModule,
         SerializationModule,
+        HealthModule,
         AuthModule,
       ],
     })
@@ -114,6 +117,7 @@ describe('AuthModule integration', () => {
 
     jwtService = moduleRef.get(JwtService);
     app = moduleRef.createNestApplication({ logger: false });
+    setupSwagger(app);
     await app.init();
   });
 
@@ -152,6 +156,46 @@ describe('AuthModule integration', () => {
       role: 'customer',
       createdAt: '2026-12-13T18:00:00.000Z',
     });
+  });
+
+  it('serves an OpenAPI document with route schemas and Bearer authentication metadata', async () => {
+    const uiResponse = await request(app.getHttpServer()).get('/api');
+    const response = await request(app.getHttpServer()).get('/api-json');
+
+    expect(uiResponse.status).toBe(200);
+    expect(uiResponse.headers['content-type']).toContain('text/html');
+    expect(response.status).toBe(200);
+    expect(response.body.info).toMatchObject({
+      title: 'Emily Conceito API',
+      version: '1.0',
+    });
+    expect(
+      response.body.components.securitySchemes['access-token'],
+    ).toMatchObject({
+      type: 'http',
+      scheme: 'bearer',
+      bearerFormat: 'JWT',
+    });
+    expect(response.body.paths['/auth/me'].get).toMatchObject({
+      security: [{ 'access-token': [] }],
+      description:
+        'Click Authorize and paste only the access token, without the "Bearer " prefix. Swagger sends it in the Authorization: Bearer header.',
+      responses: {
+        '200': {
+          description: 'The authenticated public user profile.',
+        },
+        '401': {
+          description: 'The access token is missing, invalid, or expired.',
+        },
+      },
+    });
+    expect(
+      response.body.paths['/auth/register'].post.requestBody.content[
+        'application/json'
+      ].schema.properties,
+    ).toHaveProperty('email');
+    expect(response.body.paths['/health'].get).toBeDefined();
+    expect(response.body.paths['/']).toBeUndefined();
   });
 
   it('POST /auth/register returns 409 listing all conflicting fields', async () => {

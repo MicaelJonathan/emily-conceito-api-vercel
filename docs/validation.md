@@ -11,6 +11,8 @@ Zod is the only validation library. Do not use `class-validator`.
   `src/database/data-source.ts`, which runs outside Nest DI for the TypeORM
   CLI and passes `process.env` directly to `validateEnv`).
 - Every new variable must be added to the schema and to `.env.example`.
+- `SWAGGER_ENABLED` is an opt-in boolean; it defaults to `false` so the
+  interactive API documentation is not exposed unless explicitly enabled.
 
 ## Requests (body, params, query)
 - Every input is a request DTO: a Zod schema in
