@@ -5,6 +5,7 @@ Backend (NestJS API) of the Emily Conceito e-commerce, a private store.
 > Status: early development.
 
 ## Stack
+
 - NestJS
 - MySQL with TypeORM
 - Zod for validation
@@ -15,21 +16,24 @@ Backend (NestJS API) of the Emily Conceito e-commerce, a private store.
 The frontend (Next.js) lives in a separate project.
 
 ## Requirements
+
 - Docker and Docker Compose
+- VSCode with devcontainers (optional)
 
 ## Environment variables
+
 Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
 
 ```bash
 cp .env.example .env
 ```
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `PORT` | yes | Port the API listens on (also used for the Docker port mapping). |
-| `DATABASE_URL` | yes | MySQL connection string: `mysql://user:password@host:port/database`. URL-encode special characters in the password. |
-| `DATABASE_SSL` | no | `true` (default) or `false`. Uses TLS for the database connection; set `false` only if the database does not support TLS. |
-| `SWAGGER_ENABLED` | no | `true` to expose Swagger UI at `/api` and the OpenAPI JSON at `/api-json`; defaults to `false`. |
+| Variable          | Required | Description                                                                                                               |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`            | yes      | Port the API listens on (also used for the Docker port mapping).                                                          |
+| `DATABASE_URL`    | yes      | MySQL connection string: `mysql://user:password@host:port/database`. URL-encode special characters in the password.       |
+| `DATABASE_SSL`    | no       | `true` (default) or `false`. Uses TLS for the database connection; set `false` only if the database does not support TLS. |
+| `SWAGGER_ENABLED` | no       | `true` to expose Swagger UI at `/api` and the OpenAPI JSON at `/api-json`; defaults to `false`.                           |
 
 The app validates these variables at startup and does not start if one is
 missing or invalid. There is no database service in Docker Compose: the
@@ -37,9 +41,16 @@ app connects to an external MySQL database (separate databases for
 development and production, selected through `DATABASE_URL`).
 
 ## Running
+
 ```bash
 docker compose up --build
 ```
+
+OR
+
+1. Open the root folder in VSCode
+2. Press `CTRL` + `SHIFT` + `P` ("Show and Run Commands >")
+3. Select "Dev Containers: Reopen in Container"
 
 The API is available at `http://localhost:<PORT>` (the port set in `.env`).
 If the database is unreachable, the app fails at startup.
@@ -59,6 +70,7 @@ in production unless access is restricted.
 public profile.
 
 ## Migrations
+
 With the `backend` container running:
 
 ```bash
@@ -73,13 +85,16 @@ docker compose exec backend npm run migration:generate -- src/database/migration
 ```
 
 ## Tests
+
 ```bash
 docker compose exec backend npm test
 ```
 
 ## Notes
+
 - Dependencies are installed with `legacy-peer-deps=true` (see `.npmrc`)
   because of an npm bug with peer dependencies.
 
 ## Documentation
+
 Project conventions and technical notes are in the [`docs/`](docs/) folder.
