@@ -19,13 +19,13 @@ Requirement numbers (R1, R2...) refer to requirements.md.
 
 ## Tasks
 
-- [ ] **1. Error codes and shared pagination DTO** (R2, R4, R11)
+- [x] **1. Error codes and shared pagination DTO** (R2, R4, R11)
   - Add `PAGINATION_PAGE_INVALID`, `PAGINATION_LIMIT_INVALID`, and
     `PRODUCT_STATUS_INVALID` to `src/common/errors/error-catalog.ts`.
   - Create `src/common/dto/pagination-meta.response.dto.ts`.
   - Done when: `npx tsc --noEmit` passes.
 
-- [ ] **2. Query, param, and response DTOs** (R2–R4, R6, R9, R11, R12, R14)
+- [x] **2. Query, param, and response DTOs** (R2–R4, R6, R9, R11, R12, R14)
   - Create `src/products/dto/product-slug-param.request.dto.ts`.
   - Create `src/products/dto/list-public-products.query.dto.ts` and
     `src/products/dto/list-admin-products.query.dto.ts`.
@@ -34,7 +34,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
     `src/products/dto/admin-product.response.dto.ts`.
   - Done when: `npx tsc --noEmit` passes.
 
-- [ ] **3. Swagger schemas and decorators for catalog and admin read routes** (R15)
+- [x] **3. Swagger schemas and decorators for catalog and admin read routes** (R15)
   - Extend `src/products/swagger/product-response.schema.ts` with public
     product and paginated response OpenAPI schemas.
   - Extend `src/products/swagger/products-api-docs.ts` with decorators for
@@ -44,7 +44,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
     routes).
   - Done when: `npx tsc --noEmit` passes.
 
-- [ ] **4. Read methods in `ProductsService`** (R1–R7, R11–R13)
+- [x] **4. Read methods in `ProductsService`** (R1–R7, R11–R13)
   - Add `listPublic`, `findPublicById`, `findPublicBySlug`, `listAdmin`,
     and `findAdminById` to `src/products/products.service.ts` using the
     two-step paginated query and `images` ordering by `position ASC`.
@@ -52,7 +52,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
     methods and edge cases.
   - Done when: unit tests pass.
 
-- [ ] **5. Public routes in `ProductsController` and `AdminProductsController`** (R1, R6, R8–R10, R15)
+- [x] **5. Public routes in `ProductsController` and `AdminProductsController`** (R1, R6, R8–R10, R15)
   - Add `GET /products`, `GET /products/slug/:slug` (declared before
     `:id`), and `GET /products/:id` to `src/products/products.controller.ts`
     with `PublicProductResponseDto` serialization and Swagger decorators.
@@ -62,7 +62,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
   - Register `AdminProductsController` in `src/products/products.module.ts`.
   - Done when: `npm run build` succeeds.
 
-- [ ] **6. Integration tests and full verification** (R1–R16)
+- [x] **6. Integration tests and full verification** (R1–R16)
   - Create `src/products/products.catalog.integration.spec.ts` covering
     public pagination, category/search filters, hiding `draft`/`inactive`,
     stripping `costPrice`, `:id` vs `slug/:slug`, admin read routes with
@@ -71,7 +71,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
     inside Docker.
   - Done when: all checks pass. Then stop and inform the user.
 
-- [ ] **7. Check against the development database** (manual, by the user)
+- [x] **7. Check against the development database** (manual, by the user)
   - Verify Swagger UI (`/api` when `SWAGGER_ENABLED=true`) documents all
     public catalog and admin read endpoints with filters, pagination, and
     schemas.
@@ -81,7 +81,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
     `GET /admin/products/:id` with an admin token.
   - Done when: all responses match the standard format and status codes.
 
-- [ ] **8. Wrap up** (R17)
+- [x] **8. Wrap up** (R17)
   - Update `README.md` with public catalog and admin read product
     endpoints (following `docs/readme-maintenance.md`).
   - Update `docs/specs/README.md`: set 007 to `done`.

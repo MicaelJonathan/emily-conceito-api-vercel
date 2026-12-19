@@ -52,6 +52,11 @@ export const ERROR_MESSAGES = {
     'Campo obrigatório para ativar o produto.',
   ARRAY_MIN_ONE: 'Informe ao menos um item.',
   UUID_INVALID: 'Identificador inválido.',
+  PAGINATION_PAGE_INVALID:
+    'O número da página deve ser um inteiro maior ou igual a 1.',
+  PAGINATION_LIMIT_INVALID:
+    'O limite por página deve ser um inteiro entre 1 e 100.',
+  PRODUCT_STATUS_INVALID: 'Status de produto inválido.',
 } as const satisfies Record<string, string>;
 
 export type ErrorCode = keyof typeof ERROR_MESSAGES;

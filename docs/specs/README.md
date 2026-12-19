@@ -29,4 +29,4 @@ Draft, approved, in progress, done.
 | 004-auth-register-login | approved |
 | 005-token-validation-and-guards | done |
 | 006-products-admin-crud | done |
-| 007-products-catalog-queries | draft |
+| 007-products-catalog-queries | done |

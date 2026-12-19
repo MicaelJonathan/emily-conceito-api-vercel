@@ -76,6 +76,8 @@ public profile.
 - `POST /uploads/images` (admin): uploads product images to Cloudinary and returns the hosted URL.
 - `GET /categories` (public) and `POST` / `PATCH` / `DELETE /categories` (admin): manage product categories.
 - `POST /products`, `PATCH /products/:id`, and `DELETE /products/:id` (admin): create, update/activate, and soft-delete products with variants and Cloudinary images.
+- `GET /products`, `GET /products/:id`, and `GET /products/slug/:slug` (public): paginated active product catalog with category filter, name search, and detail views (without internal fields such as `costPrice`).
+- `GET /admin/products` and `GET /admin/products/:id` (admin): list and inspect products in any status (`draft`, `active`, `inactive`), including `costPrice`.
 
 ## Migrations
 

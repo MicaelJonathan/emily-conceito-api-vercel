@@ -170,3 +170,86 @@ export const adminProductResponseOpenApiSchema = {
     updatedAt: { type: 'string', format: 'date-time' },
   },
 };
+
+export const publicProductVariantOpenApiSchema = {
+  type: 'object',
+  required: [
+    'id',
+    'sku',
+    'color',
+    'size',
+    'price',
+    'compareAtPrice',
+    'stock',
+    'createdAt',
+    'updatedAt',
+  ],
+  properties: {
+    id: { type: 'string', format: 'uuid' },
+    sku: { type: 'string', example: 'VM-PRETO-M' },
+    color: { type: 'string', example: 'Preto' },
+    size: { type: 'string', example: 'M' },
+    price: {
+      type: 'integer',
+      minimum: 0,
+      description: 'Sale price in cents.',
+      example: 24990,
+    },
+    compareAtPrice: {
+      type: 'integer',
+      minimum: 0,
+      nullable: true,
+      description: 'Original price in cents before discount.',
+      example: 29990,
+    },
+    stock: { type: 'integer', minimum: 0, example: 5 },
+    createdAt: { type: 'string', format: 'date-time' },
+    updatedAt: { type: 'string', format: 'date-time' },
+  },
+};
+
+export const publicProductResponseOpenApiSchema = {
+  ...adminProductResponseOpenApiSchema,
+  properties: {
+    ...adminProductResponseOpenApiSchema.properties,
+    variants: {
+      type: 'array',
+      items: publicProductVariantOpenApiSchema,
+    },
+  },
+};
+
+export const paginationMetaOpenApiSchema = {
+  type: 'object',
+  required: ['page', 'limit', 'total', 'totalPages'],
+  properties: {
+    page: { type: 'integer', minimum: 1, example: 1 },
+    limit: { type: 'integer', minimum: 1, maximum: 100, example: 20 },
+    total: { type: 'integer', minimum: 0, example: 42 },
+    totalPages: { type: 'integer', minimum: 0, example: 3 },
+  },
+};
+
+export const paginatedPublicProductsOpenApiSchema = {
+  type: 'object',
+  required: ['items', 'meta'],
+  properties: {
+    items: {
+      type: 'array',
+      items: publicProductResponseOpenApiSchema,
+    },
+    meta: paginationMetaOpenApiSchema,
+  },
+};
+
+export const paginatedAdminProductsOpenApiSchema = {
+  type: 'object',
+  required: ['items', 'meta'],
+  properties: {
+    items: {
+      type: 'array',
+      items: adminProductResponseOpenApiSchema,
+    },
+    meta: paginationMetaOpenApiSchema,
+  },
+};
