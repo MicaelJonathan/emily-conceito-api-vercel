@@ -2,11 +2,13 @@ import { validateEnv } from './env.schema.js';
 
 const validDatabaseUrl = 'mysql://user:s3cr3t@db.example.com:3306/store';
 const validJwtSecret = 'a'.repeat(32);
+const validCloudinaryUrl = 'cloudinary://123456789:s3cr3tK3y@emily-conceito';
 
 const validBaseEnv = {
   PORT: '3000',
   DATABASE_URL: validDatabaseUrl,
   JWT_SECRET: validJwtSecret,
+  CLOUDINARY_URL: validCloudinaryUrl,
 };
 
 describe('validateEnv', () => {
@@ -20,6 +22,7 @@ describe('validateEnv', () => {
       SWAGGER_ENABLED: false,
       JWT_SECRET: validJwtSecret,
       JWT_EXPIRES_IN: '1h',
+      CLOUDINARY_URL: validCloudinaryUrl,
     });
   });
 
@@ -76,7 +79,11 @@ describe('validateEnv', () => {
   describe('JWT_SECRET and JWT_EXPIRES_IN', () => {
     it('fails when JWT_SECRET is missing', () => {
       expect(() =>
-        validateEnv({ PORT: '3000', DATABASE_URL: validDatabaseUrl }),
+        validateEnv({
+          PORT: '3000',
+          DATABASE_URL: validDatabaseUrl,
+          CLOUDINARY_URL: validCloudinaryUrl,
+        }),
       ).toThrow(/JWT_SECRET: is required/);
     });
 
@@ -117,6 +124,47 @@ describe('validateEnv', () => {
     );
   });
 
+  describe('CLOUDINARY_URL', () => {
+    it('fails when CLOUDINARY_URL is missing', () => {
+      expect(() =>
+        validateEnv({
+          PORT: '3000',
+          DATABASE_URL: validDatabaseUrl,
+          JWT_SECRET: validJwtSecret,
+        }),
+      ).toThrow(/CLOUDINARY_URL: is required/);
+    });
+
+    it.each([
+      'https://123:secret@emily-conceito',
+      'cloudinary://emily-conceito',
+      'cloudinary://onlykey@emily-conceito',
+      'cloudinary://:onlysecret@emily-conceito',
+      'not a url',
+    ])('fails for invalid CLOUDINARY_URL %j', (value) => {
+      expect(() =>
+        validateEnv({ ...validBaseEnv, CLOUDINARY_URL: value }),
+      ).toThrow(
+        /CLOUDINARY_URL: must be a valid URL with the cloudinary protocol/,
+      );
+    });
+
+    it('never includes the CLOUDINARY_URL value in the error message', () => {
+      const secretUrl = 'https://key:SuperSecretCloudinaryKey@my-cloud';
+
+      let message = '';
+      try {
+        validateEnv({ ...validBaseEnv, CLOUDINARY_URL: secretUrl });
+      } catch (error) {
+        message = (error as Error).message;
+      }
+
+      expect(message).toContain('CLOUDINARY_URL');
+      expect(message).not.toContain(secretUrl);
+      expect(message).not.toContain('SuperSecretCloudinaryKey');
+    });
+  });
+
   it('drops variables that are not in the schema', () => {
     const env = validateEnv({
       ...validBaseEnv,
@@ -128,7 +176,11 @@ describe('validateEnv', () => {
 
   it('fails when DATABASE_URL is missing', () => {
     expect(() =>
-      validateEnv({ PORT: '3000', JWT_SECRET: validJwtSecret }),
+      validateEnv({
+        PORT: '3000',
+        JWT_SECRET: validJwtSecret,
+        CLOUDINARY_URL: validCloudinaryUrl,
+      }),
     ).toThrow(/DATABASE_URL: is required/);
   });
 
@@ -161,13 +213,14 @@ describe('validateEnv', () => {
       validateEnv({
         DATABASE_URL: validDatabaseUrl,
         JWT_SECRET: validJwtSecret,
+        CLOUDINARY_URL: validCloudinaryUrl,
       }),
     ).toThrow(/PORT: is required/);
   });
 
   it('lists every invalid variable at once', () => {
     expect(() => validateEnv({})).toThrow(
-      /PORT[\s\S]*DATABASE_URL[\s\S]*JWT_SECRET/,
+      /PORT[\s\S]*DATABASE_URL[\s\S]*JWT_SECRET[\s\S]*CLOUDINARY_URL/,
     );
   });
 
