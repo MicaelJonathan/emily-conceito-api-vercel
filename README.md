@@ -10,6 +10,7 @@ Backend (NestJS API) of the Emily Conceito e-commerce, a private store.
 - MySQL with TypeORM
 - Zod for validation
 - JWT and bcrypt for authentication
+- Cloudinary for product image storage
 - Swagger / OpenAPI API documentation
 - Docker Compose
 
@@ -34,6 +35,7 @@ cp .env.example .env
 | `DATABASE_URL`    | yes      | MySQL connection string: `mysql://user:password@host:port/database`. URL-encode special characters in the password.       |
 | `DATABASE_SSL`    | no       | `true` (default) or `false`. Uses TLS for the database connection; set `false` only if the database does not support TLS. |
 | `SWAGGER_ENABLED` | no       | `true` to expose Swagger UI at `/api` and the OpenAPI JSON at `/api-json`; defaults to `false`.                           |
+| `CLOUDINARY_URL`  | yes      | Cloudinary connection string: `cloudinary://api_key:api_secret@cloud_name`.                                               |
 
 The app validates these variables at startup and does not start if one is
 missing or invalid. There is no database service in Docker Compose: the
@@ -68,6 +70,12 @@ in production unless access is restricted.
 
 `GET /auth/me` requires a Bearer JWT and returns the authenticated user's
 public profile.
+
+## Products, categories, and image uploads
+
+- `POST /uploads/images` (admin): uploads product images to Cloudinary and returns the hosted URL.
+- `GET /categories` (public) and `POST` / `PATCH` / `DELETE /categories` (admin): manage product categories.
+- `POST /products`, `PATCH /products/:id`, and `DELETE /products/:id` (admin): create, update/activate, and soft-delete products with variants and Cloudinary images.
 
 ## Migrations
 
