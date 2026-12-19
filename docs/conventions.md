@@ -80,4 +80,4 @@ output. DTOs are Zod schemas (no classes, no `class-validator` or
   `throw new ResourceConflictException('EMAIL_ALREADY_EXISTS', 'email')`.
   Do not throw Nest's built-in `HttpException` subclasses from business logic.
 - Logs never contain passwords, emails, CPFs, tokens, request bodies, query
-  strings, SQL queries/parameters or `DATABASE_URL`.
+  strings, SQL queries/parameters, `DATABASE_URL` or `CLOUDINARY_URL`.

@@ -2,11 +2,13 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
   Patch,
   Post,
+  Query,
   SerializeOptions,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
@@ -25,6 +27,20 @@ import {
   createProductRequestSchema,
 } from './dto/create-product.request.dto.js';
 import {
+  type ListPublicProductsQueryDto,
+  listPublicProductsQuerySchema,
+} from './dto/list-public-products.query.dto.js';
+import {
+  type ProductSlugParamRequestDto,
+  productSlugParamRequestSchema,
+} from './dto/product-slug-param.request.dto.js';
+import {
+  type PaginatedPublicProductsResponseDto,
+  type PublicProductResponseDto,
+  paginatedPublicProductsResponseSchema,
+  publicProductResponseSchema,
+} from './dto/public-product.response.dto.js';
+import {
   type UpdateProductRequestDto,
   updateProductRequestSchema,
 } from './dto/update-product.request.dto.js';
@@ -32,6 +48,9 @@ import { ProductsService } from './products.service.js';
 import {
   ApiCreateProductDocumentation,
   ApiDeleteProductDocumentation,
+  ApiGetPublicProductByIdDocumentation,
+  ApiGetPublicProductBySlugDocumentation,
+  ApiListPublicProductsDocumentation,
   ApiUpdateProductDocumentation,
 } from './swagger/products-api-docs.js';
 
@@ -39,6 +58,35 @@ import {
 @ApiTags('Products')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
+
+  @Get()
+  @ApiListPublicProductsDocumentation()
+  @SerializeOptions({ schema: paginatedPublicProductsResponseSchema })
+  listPublic(
+    @Query({ schema: listPublicProductsQuerySchema })
+    query: ListPublicProductsQueryDto,
+  ): Promise<PaginatedPublicProductsResponseDto> {
+    return this.productsService.listPublic(query);
+  }
+
+  @Get('slug/:slug')
+  @ApiGetPublicProductBySlugDocumentation()
+  @SerializeOptions({ schema: publicProductResponseSchema })
+  getPublicBySlug(
+    @Param({ schema: productSlugParamRequestSchema })
+    params: ProductSlugParamRequestDto,
+  ): Promise<PublicProductResponseDto> {
+    return this.productsService.findPublicBySlug(params.slug);
+  }
+
+  @Get(':id')
+  @ApiGetPublicProductByIdDocumentation()
+  @SerializeOptions({ schema: publicProductResponseSchema })
+  getPublicById(
+    @Param({ schema: uuidParamRequestSchema }) params: UuidParamRequestDto,
+  ): Promise<PublicProductResponseDto> {
+    return this.productsService.findPublicById(params.id);
+  }
 
   @Post()
   @Auth(UserRole.ADMIN)

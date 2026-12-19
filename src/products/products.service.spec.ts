@@ -106,7 +106,20 @@ describe('ProductsService', () => {
   let service: ProductsService;
   let productsRepoMock: {
     findOneBy: ReturnType<typeof vi.fn>;
+    findOne: ReturnType<typeof vi.fn>;
+    find: ReturnType<typeof vi.fn>;
     save: ReturnType<typeof vi.fn>;
+    createQueryBuilder: ReturnType<typeof vi.fn>;
+  };
+  let qbMock: {
+    select: ReturnType<typeof vi.fn>;
+    innerJoin: ReturnType<typeof vi.fn>;
+    andWhere: ReturnType<typeof vi.fn>;
+    orderBy: ReturnType<typeof vi.fn>;
+    addOrderBy: ReturnType<typeof vi.fn>;
+    skip: ReturnType<typeof vi.fn>;
+    take: ReturnType<typeof vi.fn>;
+    getManyAndCount: ReturnType<typeof vi.fn>;
   };
   let managerMock: {
     findBy: ReturnType<typeof vi.fn>;
@@ -122,9 +135,23 @@ describe('ProductsService', () => {
   };
 
   beforeEach(() => {
+    qbMock = {
+      select: vi.fn().mockReturnThis(),
+      innerJoin: vi.fn().mockReturnThis(),
+      andWhere: vi.fn().mockReturnThis(),
+      orderBy: vi.fn().mockReturnThis(),
+      addOrderBy: vi.fn().mockReturnThis(),
+      skip: vi.fn().mockReturnThis(),
+      take: vi.fn().mockReturnThis(),
+      getManyAndCount: vi.fn(async () => [[], 0]),
+    };
+
     productsRepoMock = {
       findOneBy: vi.fn(),
+      findOne: vi.fn(),
+      find: vi.fn(async () => []),
       save: vi.fn(async (entity: Product) => entity),
+      createQueryBuilder: vi.fn(() => qbMock),
     };
 
     managerMock = {
@@ -407,6 +434,163 @@ describe('ProductsService', () => {
       productsRepoMock.findOneBy.mockResolvedValue(null);
 
       await expect(service.softDelete(productId)).rejects.toThrow(
+        ResourceNotFoundException,
+      );
+    });
+  });
+
+  describe('catalog and admin read queries', () => {
+    it('listPublic forces active status, applies filters and escaping, preserves page order, and sorts images', async () => {
+      const p1 = makeProduct({
+        id: '11111111-1111-4111-8111-111111111111',
+        status: ProductStatus.ACTIVE,
+        images: [
+          {
+            id: 'img-b',
+            productId: '11111111-1111-4111-8111-111111111111',
+            url: `${validCloudinaryImage}?b`,
+            position: 1,
+            product: {} as Product,
+            createdAt: new Date(),
+          },
+          {
+            id: 'img-a',
+            productId: '11111111-1111-4111-8111-111111111111',
+            url: validCloudinaryImage,
+            position: 0,
+            product: {} as Product,
+            createdAt: new Date(),
+          },
+        ],
+      });
+      const p2 = makeProduct({
+        id: '22222222-2222-4222-8222-222222222222',
+        status: ProductStatus.ACTIVE,
+      });
+
+      qbMock.getManyAndCount.mockResolvedValue([
+        [{ id: p2.id }, { id: p1.id }],
+        5,
+      ]);
+      productsRepoMock.find.mockResolvedValue([p1, p2]);
+
+      const result = await service.listPublic({
+        page: 2,
+        limit: 2,
+        categoryId,
+        categorySlug: 'vestidos',
+        search: '50%_off!',
+      });
+
+      expect(qbMock.andWhere).toHaveBeenCalledWith('p.status = :status', {
+        status: ProductStatus.ACTIVE,
+      });
+      expect(qbMock.innerJoin).toHaveBeenCalledWith('p.categories', 'category');
+      expect(qbMock.andWhere).toHaveBeenCalledWith(
+        'category.id = :categoryId',
+        { categoryId },
+      );
+      expect(qbMock.andWhere).toHaveBeenCalledWith(
+        'category.slug = :categorySlug',
+        { categorySlug: 'vestidos' },
+      );
+      expect(qbMock.andWhere).toHaveBeenCalledWith(
+        "LOWER(p.name) LIKE :search ESCAPE '!'",
+        { search: '%50!%!_off!!%' },
+      );
+      expect(qbMock.skip).toHaveBeenCalledWith(2);
+      expect(qbMock.take).toHaveBeenCalledWith(2);
+      expect(result.meta).toEqual({
+        page: 2,
+        limit: 2,
+        total: 5,
+        totalPages: 3,
+      });
+      expect(result.items.map((item) => item.id)).toEqual([p2.id, p1.id]);
+      expect(result.items[1].images.map((img) => img.position)).toEqual([0, 1]);
+    });
+
+    it('listPublic returns empty items and totalPages 0 without hydrating when no matches', async () => {
+      qbMock.getManyAndCount.mockResolvedValue([[], 0]);
+
+      const result = await service.listPublic({ page: 1, limit: 20 });
+
+      expect(result).toEqual({
+        items: [],
+        meta: { page: 1, limit: 20, total: 0, totalPages: 0 },
+      });
+      expect(productsRepoMock.find).not.toHaveBeenCalled();
+    });
+
+    it('listAdmin omits status filter when not provided and applies it when provided', async () => {
+      qbMock.getManyAndCount.mockResolvedValue([[], 0]);
+
+      await service.listAdmin({ page: 1, limit: 10 });
+      expect(qbMock.andWhere).not.toHaveBeenCalledWith(
+        'p.status = :status',
+        expect.anything(),
+      );
+
+      await service.listAdmin({
+        page: 1,
+        limit: 10,
+        status: ProductStatus.DRAFT,
+      });
+      expect(qbMock.andWhere).toHaveBeenCalledWith('p.status = :status', {
+        status: ProductStatus.DRAFT,
+      });
+    });
+
+    it('findPublicById and findPublicBySlug require active status and sort images', async () => {
+      const active = makeProduct({
+        status: ProductStatus.ACTIVE,
+        images: [
+          {
+            id: 'img-2',
+            productId,
+            url: `${validCloudinaryImage}?2`,
+            position: 1,
+            product: {} as Product,
+            createdAt: new Date(),
+          },
+          {
+            id: 'img-1',
+            productId,
+            url: validCloudinaryImage,
+            position: 0,
+            product: {} as Product,
+            createdAt: new Date(),
+          },
+        ],
+      });
+      productsRepoMock.findOne.mockResolvedValueOnce(active);
+
+      const byId = await service.findPublicById(productId);
+      expect(byId.images.map((img) => img.position)).toEqual([0, 1]);
+      expect(productsRepoMock.findOne).toHaveBeenCalledWith({
+        where: { id: productId, status: ProductStatus.ACTIVE },
+        relations: { categories: true, images: true, variants: true },
+      });
+
+      productsRepoMock.findOne.mockResolvedValueOnce(null);
+      await expect(service.findPublicBySlug('missing-slug')).rejects.toThrow(
+        ResourceNotFoundException,
+      );
+    });
+
+    it('findAdminById returns draft or inactive products and throws when missing', async () => {
+      const draft = makeProduct({ status: ProductStatus.DRAFT });
+      productsRepoMock.findOne.mockResolvedValueOnce(draft);
+
+      const result = await service.findAdminById(productId);
+      expect(result.status).toBe(ProductStatus.DRAFT);
+      expect(productsRepoMock.findOne).toHaveBeenCalledWith({
+        where: { id: productId },
+        relations: { categories: true, images: true, variants: true },
+      });
+
+      productsRepoMock.findOne.mockResolvedValueOnce(null);
+      await expect(service.findAdminById(productId)).rejects.toThrow(
         ResourceNotFoundException,
       );
     });

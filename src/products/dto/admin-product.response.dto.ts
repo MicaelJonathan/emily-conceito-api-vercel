@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { paginationMetaResponseSchema } from '../../common/dto/pagination-meta.response.dto.js';
 import { ProductOrigin } from '../enums/product-origin.enum.js';
 import { ProductStatus } from '../enums/product-status.enum.js';
 import { ProductUnit } from '../enums/product-unit.enum.js';
@@ -51,6 +52,14 @@ export const adminProductResponseSchema = z.object({
   updatedAt: z.date(),
 });
 
+export const paginatedAdminProductsResponseSchema = z.object({
+  items: z.array(adminProductResponseSchema),
+  meta: paginationMetaResponseSchema,
+});
+
 export type AdminProductResponseDto = z.infer<
   typeof adminProductResponseSchema
+>;
+export type PaginatedAdminProductsResponseDto = z.infer<
+  typeof paginatedAdminProductsResponseSchema
 >;

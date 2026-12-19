@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, type EntityManager, In, Repository } from 'typeorm';
 import { Category } from '../categories/entities/category.entity.js';
+import type { PaginationMetaResponseDto } from '../common/dto/pagination-meta.response.dto.js';
 import type { ErrorDetail } from '../common/errors/error-response.js';
 import { ResourceConflictException } from '../common/errors/exceptions/resource-conflict.exception.js';
 import { ResourceNotFoundException } from '../common/errors/exceptions/resource-not-found.exception.js';
@@ -9,11 +10,31 @@ import { ValidationException } from '../common/errors/exceptions/validation.exce
 import { SLUG_REGEX, slugify } from '../common/utils/slugify.js';
 import { CloudinaryService } from '../uploads/cloudinary.service.js';
 import type { CreateProductRequestDto } from './dto/create-product.request.dto.js';
+import type { ListAdminProductsQueryDto } from './dto/list-admin-products.query.dto.js';
+import type { ListPublicProductsQueryDto } from './dto/list-public-products.query.dto.js';
 import type { UpdateProductRequestDto } from './dto/update-product.request.dto.js';
 import { Product } from './entities/product.entity.js';
 import { ProductImage } from './entities/product-image.entity.js';
 import { ProductVariant } from './entities/product-variant.entity.js';
 import { ProductStatus } from './enums/product-status.enum.js';
+
+export interface PaginatedProductsResult {
+  items: Product[];
+  meta: PaginationMetaResponseDto;
+}
+
+interface ProductListFilters {
+  page: number;
+  limit: number;
+  status?: ProductStatus;
+  categoryId?: string;
+  categorySlug?: string;
+  search?: string;
+}
+
+function escapeLikePattern(value: string): string {
+  return value.replace(/[!%_]/g, '!$&');
+}
 
 const ACTIVATION_REQUIRED_FIELDS = [
   'ncm',
@@ -307,6 +328,49 @@ export class ProductsService {
     });
   }
 
+  async listPublic(
+    query: ListPublicProductsQueryDto,
+  ): Promise<PaginatedProductsResult> {
+    return this.listPaginated({
+      page: query.page,
+      limit: query.limit,
+      status: ProductStatus.ACTIVE,
+      categoryId: query.categoryId,
+      categorySlug: query.categorySlug,
+      search: query.search,
+    });
+  }
+
+  async findPublicById(id: string): Promise<Product> {
+    return this.findSingleProductOrFail({
+      id,
+      status: ProductStatus.ACTIVE,
+    });
+  }
+
+  async findPublicBySlug(slug: string): Promise<Product> {
+    return this.findSingleProductOrFail({
+      slug,
+      status: ProductStatus.ACTIVE,
+    });
+  }
+
+  async listAdmin(
+    query: ListAdminProductsQueryDto,
+  ): Promise<PaginatedProductsResult> {
+    return this.listPaginated({
+      page: query.page,
+      limit: query.limit,
+      status: query.status,
+      categoryId: query.categoryId,
+      search: query.search,
+    });
+  }
+
+  async findAdminById(id: string): Promise<Product> {
+    return this.findSingleProductOrFail({ id });
+  }
+
   async softDelete(id: string): Promise<void> {
     const product = await this.productsRepository.findOneBy({ id });
     if (!product) {
@@ -315,6 +379,111 @@ export class ProductsService {
 
     product.status = ProductStatus.INACTIVE;
     await this.productsRepository.save(product);
+  }
+
+  private async listPaginated(
+    filters: ProductListFilters,
+  ): Promise<PaginatedProductsResult> {
+    const qb = this.productsRepository
+      .createQueryBuilder('p')
+      .select(['p.id', 'p.createdAt']);
+
+    if (filters.status !== undefined) {
+      qb.andWhere('p.status = :status', { status: filters.status });
+    }
+
+    if (
+      filters.categoryId !== undefined ||
+      filters.categorySlug !== undefined
+    ) {
+      qb.innerJoin('p.categories', 'category');
+      if (filters.categoryId !== undefined) {
+        qb.andWhere('category.id = :categoryId', {
+          categoryId: filters.categoryId,
+        });
+      }
+      if (filters.categorySlug !== undefined) {
+        qb.andWhere('category.slug = :categorySlug', {
+          categorySlug: filters.categorySlug,
+        });
+      }
+    }
+
+    if (filters.search !== undefined) {
+      qb.andWhere("LOWER(p.name) LIKE :search ESCAPE '!'", {
+        search: `%${escapeLikePattern(filters.search.toLowerCase())}%`,
+      });
+    }
+
+    qb.orderBy('p.createdAt', 'DESC')
+      .addOrderBy('p.id', 'DESC')
+      .skip((filters.page - 1) * filters.limit)
+      .take(filters.limit);
+
+    const [pageRows, total] = await qb.getManyAndCount();
+    const totalPages = total === 0 ? 0 : Math.ceil(total / filters.limit);
+
+    if (pageRows.length === 0) {
+      return {
+        items: [],
+        meta: {
+          page: filters.page,
+          limit: filters.limit,
+          total,
+          totalPages,
+        },
+      };
+    }
+
+    const orderedIds = pageRows.map((row) => row.id);
+    const loaded = await this.productsRepository.find({
+      where: { id: In(orderedIds) },
+      relations: {
+        categories: true,
+        images: true,
+        variants: true,
+      },
+    });
+
+    const loadedById = new Map(loaded.map((product) => [product.id, product]));
+    const items: Product[] = [];
+    for (const id of orderedIds) {
+      const product = loadedById.get(id);
+      if (product) {
+        product.images.sort((a, b) => a.position - b.position);
+        items.push(product);
+      }
+    }
+
+    return {
+      items,
+      meta: {
+        page: filters.page,
+        limit: filters.limit,
+        total,
+        totalPages,
+      },
+    };
+  }
+
+  private async findSingleProductOrFail(
+    where: { id?: string; slug?: string; status?: ProductStatus },
+  ): Promise<Product> {
+    const product = await this.productsRepository.findOne({
+      where,
+      relations: {
+        categories: true,
+        images: true,
+        variants: true,
+      },
+    });
+
+    if (!product) {
+      throw new ResourceNotFoundException('PRODUCT_NOT_FOUND');
+    }
+
+    product.images.sort((a, b) => a.position - b.position);
+    return product;
   }
 
   private collectImageUrlErrors(images: readonly string[]): ErrorDetail[] {

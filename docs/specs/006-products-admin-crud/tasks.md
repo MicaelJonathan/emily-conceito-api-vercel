@@ -54,7 +54,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
   - Write unit tests in `src/uploads/cloudinary.service.spec.ts`.
   - Done when: build and unit tests pass.
 
-- [ ] **4. Entities and TypeORM registration** (R6, R13, R15, R16, R21, R22, R34)
+- [x] **4. Entities and TypeORM registration** (R6, R13, R15, R16, R21, R22, R34)
   - Create `Category` entity in `src/categories/entities/category.entity.ts`.
   - Create enums (`ProductStatus`, `ProductOrigin`, `ProductUnit`) in
     `src/products/enums/`.
@@ -64,7 +64,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
   - Register all four entities in `src/database/entities.ts`.
   - Done when: `npx tsc --noEmit` and `npm run build` succeed.
 
-- [ ] **5. Generate database migration** (R6, R13, R21, R22, R34)
+- [x] **5. Generate database migration** (R6, R13, R21, R22, R34)
   - Generate the migration with
     `docker compose exec backend npm run migration:generate -- src/database/migrations/CreateCategoriesAndProducts`.
   - Review the generated migration SQL (tables, foreign keys, `ON DELETE CASCADE`,
@@ -119,7 +119,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
     inside Docker.
   - Done when: all checks pass. Then stop and inform the user.
 
-- [ ] **11. Configure `.env`, run migration, and check against real DB + Cloudinary** (manual, by the user)
+- [x] **11. Configure `.env`, run migration, and check against real DB + Cloudinary** (manual, by the user)
   - Add your real `CLOUDINARY_URL` to `.env`.
   - Run `docker compose exec backend npm run migration:run`.
   - Verify Swagger UI (`/api` when `SWAGGER_ENABLED=true`) lists Uploads,
@@ -132,7 +132,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
     `DELETE /products/:id`.
   - Done when: all responses match the standard format and status codes.
 
-- [ ] **12. Wrap up** (R37)
+- [x] **12. Wrap up** (R37)
   - Update `README.md` with `CLOUDINARY_URL`, `cloudinary` in the stack,
     and Uploads, Categories, and Products admin endpoints (following
     `docs/readme-maintenance.md`).
