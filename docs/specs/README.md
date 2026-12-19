@@ -28,5 +28,5 @@ Draft, approved, in progress, done.
 | 003-exception-filter | done |
 | 004-auth-register-login | approved |
 | 005-token-validation-and-guards | done |
-| 006-products-admin-crud | draft |
+| 006-products-admin-crud | in progress |
 | 007-products-catalog-queries | draft |

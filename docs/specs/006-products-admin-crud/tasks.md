@@ -22,7 +22,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
 
 ## Tasks
 
-- [ ] **1. Install approved dependencies and configure `CLOUDINARY_URL`** (R1, R2)
+- [x] **1. Install approved dependencies and configure `CLOUDINARY_URL`** (R1, R2)
   - Install `cloudinary` and `@types/multer` (devDependency) inside Docker.
   - Add `CLOUDINARY_URL` to `.env.example` and `src/config/env.schema.ts`
     (validating `cloudinary://` protocol, non-empty username, password, and
@@ -32,7 +32,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
     `CLOUDINARY_URL`).
   - Done when: `npm test -- src/config/env.schema.spec.ts` passes.
 
-- [ ] **2. Error codes, unique constraints, and shared utilities** (R4, R5, R9, R14, R17–R19, R33)
+- [x] **2. Error codes, unique constraints, and shared utilities** (R4, R5, R9, R14, R17–R19, R33)
   - Add all new error codes from requirements.md to
     `src/common/errors/error-catalog.ts`.
   - Register `UQ_categories_slug`, `UQ_products_slug`, and
@@ -41,7 +41,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
     `slugify.spec.ts`) and `src/common/dto/uuid-param.request.dto.ts`.
   - Done when: unit tests pass.
 
-- [ ] **3. Cloudinary uploads module (`POST /uploads/images`)** (R1–R5, R33, R35)
+- [x] **3. Cloudinary uploads module (`POST /uploads/images`)** (R1–R5, R33, R35)
   - Create `src/uploads/cloudinary.service.ts` (parsing `CLOUDINARY_URL`
     from `ConfigService`, `isAllowedImageUrl`, and `uploadProductImage`
     with MIME + magic-byte + size validation).
@@ -72,7 +72,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
   - Do NOT run `migration:run`.
   - Done when: the migration file is generated and verified cleanly.
 
-- [ ] **6. Categories module (DTOs, service, controller, Swagger)** (R6–R11, R33, R35)
+- [x] **6. Categories module (DTOs, service, controller, Swagger)** (R6–R11, R33, R35)
   - Create request/response DTOs in `src/categories/dto/`.
   - Create Swagger response schema and decorators in `src/categories/swagger/`.
   - Implement `CategoriesService`, `CategoriesController`, and
@@ -82,7 +82,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
   - Write unit tests in `src/categories/categories.service.spec.ts`.
   - Done when: build and unit tests pass.
 
-- [ ] **7. Product request/response DTOs and Swagger metadata** (R13–R17, R20–R22, R25, R33–R35)
+- [x] **7. Product request/response DTOs and Swagger metadata** (R13–R17, R20–R22, R25, R33–R35)
   - Create `product-variant.request.dto.ts`, `create-product.request.dto.ts`,
     `update-product.request.dto.ts`, and `admin-product.response.dto.ts` in
     `src/products/dto/`.
@@ -90,7 +90,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
     `src/products/swagger/`.
   - Done when: `npx tsc --noEmit` passes.
 
-- [ ] **8. `ProductsService` (create, unified update, soft delete)** (R13–R32, R34)
+- [x] **8. `ProductsService` (create, unified update, soft delete)** (R13–R32, R34)
   - Implement `ProductsService` with transactional `create`, unified
     `update`, and `softDelete`, including `assertAllowedImageUrls`
     (enforcing `https://res.cloudinary.com/<cloud_name>/...`),
@@ -99,7 +99,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
   - Write unit tests in `src/products/products.service.spec.ts`.
   - Done when: unit tests pass.
 
-- [ ] **9. `ProductsController` and `ProductsModule`** (R12, R25, R32, R35)
+- [x] **9. `ProductsController` and `ProductsModule`** (R12, R25, R32, R35)
   - Implement `ProductsController` (`POST /products`, `PATCH /products/:id`,
     `DELETE /products/:id`) with `@Auth(UserRole.ADMIN)`,
     `@SerializeOptions({ schema: adminProductResponseSchema })`, and Swagger
@@ -108,7 +108,7 @@ Requirement numbers (R1, R2...) refer to requirements.md.
     `UploadsModule`) and register it in `src/app.module.ts`.
   - Done when: `npm run build` succeeds.
 
-- [ ] **10. Integration tests and full verification** (R1–R36)
+- [x] **10. Integration tests and full verification** (R1–R36)
   - Create `src/uploads/uploads.integration.spec.ts`,
     `src/categories/categories.integration.spec.ts`, and
     `src/products/products.integration.spec.ts` covering all acceptance
