@@ -10,6 +10,12 @@ async function bootstrap() {
   if (config.get('SWAGGER_ENABLED', { infer: true })) {
     setupSwagger(app);
   }
+  app.enableCors({
+  origin: ["https://emily-conceito-api-vercel.onrender.com"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true,
+  });
   await app.listen(config.get('PORT', { infer: true }));
 }
 await bootstrap();
